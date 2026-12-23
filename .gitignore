@@ -1,0 +1,13 @@
+# secrets and local Neon link
+.env
+.env.local
+.neon
+
+# .net
+bin/
+obj/
+*.user
+.vs/
+
+# neon.ts tooling
+node_modules/
