@@ -6,12 +6,26 @@ The API for our shared movie list. .NET 10, EF Core and Postgres on Neon, with J
 
 You need the .NET 10 SDK or later, the .NET 10 runtime, and the [Neon CLI](https://neon.com/docs/cli/install).
 
-1. Run `neon link` to connect the folder to the Neon project. It writes the database URLs to `.env.local`.
-2. Add `JWT_SIGNING_KEY` to `.env.local`. See `.env.example`.
-3. Run `dotnet tool restore`, then `dotnet ef database update --project MovieList.Infrastructure` to create the tables.
-4. Run `dotnet run --project MovieList.Api`.
+1. Run `neon link` to connect the folder to the Neon project. It writes the production database URLs to `.env.local`.
+2. Run `neon env pull --branch dev --file .env.dev.local` to get the URLs of the `dev` branch.
+3. Add a `JWT_SIGNING_KEY` to each of the two files. See `.env.example`.
+4. Run `dotnet tool restore`, then [update the database](#update-a-database) to create the tables.
+5. Run `dotnet run --project MovieList.Api`.
 
-The API listens on http://localhost:5080. In development, Scalar UI is at http://localhost:5080/scalar.
+The API listens on http://localhost:5080. Scalar UI is at http://localhost:5080/scalar.
+
+## Choose the database
+
+There are two run profiles. In Visual Studio, pick one from the list next to the start button.
+
+| Profile | Database | Settings file |
+| - | - | - |
+| `Dev database` (default) | The Neon branch `dev` | `.env.dev.local` |
+| `Production database` | The Neon branch `production` | `.env.local` |
+
+On the command line, add the profile's name: `dotnet run --project MovieList.Api --launch-profile "Production database"`.
+
+A profile does not start if its file is missing, so a dev run never ends up on production. Git ignores both files, because they hold passwords.
 
 ## How the code is organised
 
@@ -52,7 +66,17 @@ Edit the entities in `MovieList.Domain` and their mapping in `MovieList.Infrastr
 
 ```
 dotnet ef migrations add <Name> --project MovieList.Infrastructure --output-dir Persistence/Migrations
+```
+
+### Update a database
+
+`dotnet ef` does not use the run profiles. Without `ENV_FILE` it updates production, so update `dev` first and try the change there. In PowerShell:
+
+```
+$env:ENV_FILE = ".env.dev.local"
 dotnet ef database update --project MovieList.Infrastructure
 ```
+
+Then do the same with `.env.local` for production.
 
 The API uses the pooled `DATABASE_URL`. Migrations use the direct `DATABASE_URL_UNPOOLED`.
