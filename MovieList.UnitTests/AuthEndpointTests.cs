@@ -13,11 +13,11 @@ public sealed class AuthEndpointTests : IDisposable
     [Fact]
     public async Task Login_puts_the_token_in_a_cookie_that_scripts_and_other_sites_cannot_use()
     {
-        _api.Auth.Setup(a => a.LoginAsync("dana", "correct horse", It.IsAny<CancellationToken>()))
+        _api.Auth.Setup(a => a.LoginAsync("dana@example.com", "correct horse", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new SignedIn("Dana", "token"));
 
         var response = await _api.CreateClient().PostAsJsonAsync("/api/auth/login",
-            new LoginRequest("dana", "correct horse"));
+            new LoginRequest("dana@example.com", "correct horse"));
 
         var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith("movie_list_session=token;", cookie);
@@ -25,6 +25,36 @@ public sealed class AuthEndpointTests : IDisposable
         Assert.Contains("secure", cookie);
         Assert.Contains("samesite=strict", cookie);
     }
+
+    [Fact]
+    public async Task Register_passes_on_the_email_and_username()
+    {
+        _api.Auth.Setup(a => a.RegisterAsync("dana@example.com", "Dana", "correct horse", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SignedIn("Dana", "token"));
+
+        var response = await Register("dana@example.com");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("movie_list_session=token;", Assert.Single(response.Headers.GetValues("Set-Cookie")));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("dana")]
+    [InlineData("dana@example")]
+    [InlineData("@example.com")]
+    [InlineData("dana@example..com")]
+    [InlineData("dana smith@example.com")]
+    [InlineData("dana@lee@example.com")]
+    public async Task Register_refuses_something_that_is_not_an_email(string? email)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, (await Register(email)).StatusCode);
+        _api.Auth.VerifyNoOtherCalls();
+    }
+
+    private Task<HttpResponseMessage> Register(string? email) => _api.CreateClient().PostAsJsonAsync(
+        "/api/auth/register", new { email, username = "Dana", password = "correct horse" });
 
     [Theory]
     [InlineData("Cookie")]
@@ -63,7 +93,7 @@ public sealed class AuthEndpointTests : IDisposable
             Assert.Equal(HttpStatusCode.OK, (await Login()).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Login()).StatusCode);
 
-        Task<HttpResponseMessage> Login() => client.PostAsJsonAsync("/api/auth/login", new LoginRequest("dana", "guess"));
+        Task<HttpResponseMessage> Login() => client.PostAsJsonAsync("/api/auth/login", new LoginRequest("dana@example.com", "guess"));
     }
 
     public void Dispose() => _api.Dispose();

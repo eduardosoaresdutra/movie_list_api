@@ -11,8 +11,8 @@ public class GroupServiceTests
     private readonly Mock<IUserRepository> _users = new();
     private readonly GroupService _service;
 
-    private readonly User _dana = NewUser(1, "Dana");
-    private readonly User _lee = NewUser(2, "Lee");
+    private readonly User _dana = TestUser.Named("Dana", 1);
+    private readonly User _lee = TestUser.Named("Lee", 2);
     private readonly Group _group;
 
     public GroupServiceTests()
@@ -142,7 +142,4 @@ public class GroupServiceTests
         _group.Invite(_lee, invitedById: 1);
         _groups.Setup(g => g.FindForInviteeAsync(5, 2, default)).ReturnsAsync(_group);
     }
-
-    private static User NewUser(int id, string name) =>
-        new() { Id = id, Username = name, NormalizedUsername = User.Normalize(name) };
 }

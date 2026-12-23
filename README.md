@@ -31,6 +31,7 @@ Open `MovieList.slnx` in Visual Studio, with `MovieList.Api` as the startup proj
 
 ## How it works
 
+- An account has an email, a username and a password. People sign in with the email. Other members only ever see the username.
 - Sign-in puts a JWT in an `HttpOnly` cookie. The API also accepts it as a bearer token. In Scalar, call `POST /api/auth/login` once and the other endpoints work.
 - Five wrong passwords in a row lock an account for 15 minutes.
 - Members of a group see its movies, add more, vote on them and invite others by username.

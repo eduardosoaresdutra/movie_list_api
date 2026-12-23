@@ -14,7 +14,7 @@ public class MovieServiceTests
     private readonly Mock<IMovieRepository> _movies = new();
     private readonly Mock<IGroupRepository> _groups = new();
     private readonly Mock<IUserRepository> _users = new();
-    private readonly User _dana = new() { Id = Dana, Username = "Dana", NormalizedUsername = "DANA" };
+    private readonly User _dana = TestUser.Named("Dana", Dana);
     private readonly MovieService _service;
 
     public MovieServiceTests()

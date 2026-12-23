@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MovieList.Application.Auth;
 using MovieList.Application.Movies;
-using MovieList.Domain;
 using MovieList.Infrastructure.Security;
 
 namespace MovieList.UnitTests;
@@ -24,8 +23,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("DATABASE_URL", "postgresql://nobody:none@localhost:1/none");
     }
 
-    public static string TokenFor(int userId) => new JwtTokens(SigningKey).Issue(
-        new User { Id = userId, Username = "Dana", NormalizedUsername = "DANA" });
+    public static string TokenFor(int userId) => new JwtTokens(SigningKey).Issue(TestUser.Named("Dana", userId));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder.UseEnvironment("Production").ConfigureTestServices(services => services
