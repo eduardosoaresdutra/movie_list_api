@@ -4,12 +4,20 @@ namespace MovieList.Application.Ports;
 
 public interface IMovieRepository
 {
-    Task<List<Movie>> ListAsync(CancellationToken ct);
+    /// <summary>A group's movies with their votes, in no particular order.</summary>
+    Task<List<Movie>> ListAsync(int groupId, CancellationToken ct);
+
+    /// <summary>The image of a movie, or null when the group has no such movie or it has no image.</summary>
+    Task<ImageFile?> FindImageAsync(int groupId, int movieId, CancellationToken ct);
+
     Task AddAsync(Movie movie, CancellationToken ct);
 
-    /// <summary>Returns false when the movie does not exist.</summary>
-    Task<bool> SetWatchedAsync(int id, bool watched, CancellationToken ct);
+    /// <summary>Saves a vote, replacing the user's earlier one. Returns false when the group has no such movie.</summary>
+    Task<bool> SetVoteAsync(int groupId, int movieId, int userId, int score, CancellationToken ct);
 
-    /// <summary>Returns false when the movie does not exist.</summary>
-    Task<bool> RemoveAsync(int id, CancellationToken ct);
+    /// <summary>Returns false when the group has no such movie.</summary>
+    Task<bool> SetWatchedAsync(int groupId, int movieId, bool watched, CancellationToken ct);
+
+    /// <summary>Returns false when the group has no such movie.</summary>
+    Task<bool> RemoveAsync(int groupId, int movieId, CancellationToken ct);
 }

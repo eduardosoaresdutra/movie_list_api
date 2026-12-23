@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MovieList.Application.Auth;
+using MovieList.Application.Movies;
 using MovieList.Domain;
 using MovieList.Infrastructure.Security;
 
@@ -14,6 +15,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     private const string SigningKey = "a signing key that only the tests use";
 
     public Mock<IAuthService> Auth { get; } = new();
+    public Mock<IMovieService> Movies { get; } = new();
 
     static ApiFactory()
     {
@@ -26,5 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         new User { Id = userId, Username = "Dana", NormalizedUsername = "DANA" });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseEnvironment("Production").ConfigureTestServices(services => services.AddSingleton(Auth.Object));
+        builder.UseEnvironment("Production").ConfigureTestServices(services => services
+            .AddSingleton(Auth.Object)
+            .AddSingleton(Movies.Object));
 }

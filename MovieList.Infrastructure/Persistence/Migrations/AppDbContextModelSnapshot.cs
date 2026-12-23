@@ -119,6 +119,26 @@ namespace MovieList.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Genre")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("genre");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_id");
+
+                    b.Property<string>("ImageType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("image_type");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -135,7 +155,25 @@ namespace MovieList.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AddedById");
 
+                    b.HasIndex("GroupId");
+
                     b.ToTable("movies", (string)null);
+                });
+
+            modelBuilder.Entity("MovieList.Domain.MovieImage", b =>
+                {
+                    b.Property<int>("MovieId")
+                        .HasColumnType("integer")
+                        .HasColumnName("movie_id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.HasKey("MovieId");
+
+                    b.ToTable("movie_images", (string)null);
                 });
 
             modelBuilder.Entity("MovieList.Domain.User", b =>
@@ -186,6 +224,30 @@ namespace MovieList.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("MovieList.Domain.Vote", b =>
+                {
+                    b.Property<int>("MovieId")
+                        .HasColumnType("integer")
+                        .HasColumnName("movie_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer")
+                        .HasColumnName("score");
+
+                    b.HasKey("MovieId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("votes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_votes_score", "score BETWEEN 0 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("MovieList.Domain.Invitation", b =>
@@ -240,7 +302,37 @@ namespace MovieList.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MovieList.Domain.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("AddedBy");
+                });
+
+            modelBuilder.Entity("MovieList.Domain.MovieImage", b =>
+                {
+                    b.HasOne("MovieList.Domain.Movie", null)
+                        .WithOne("Image")
+                        .HasForeignKey("MovieList.Domain.MovieImage", "MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MovieList.Domain.Vote", b =>
+                {
+                    b.HasOne("MovieList.Domain.Movie", null)
+                        .WithMany("Votes")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieList.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MovieList.Domain.Group", b =>
@@ -248,6 +340,13 @@ namespace MovieList.Infrastructure.Persistence.Migrations
                     b.Navigation("Invitations");
 
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("MovieList.Domain.Movie", b =>
+                {
+                    b.Navigation("Image");
+
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }

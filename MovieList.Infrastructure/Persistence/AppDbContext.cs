@@ -61,10 +61,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             movie.ToTable("movies");
             movie.Property(m => m.Id).HasColumnName("id");
             movie.Property(m => m.Title).HasColumnName("title").HasMaxLength(200);
+            movie.Property(m => m.GroupId).HasColumnName("group_id");
+            movie.Property(m => m.Description).HasColumnName("description").HasMaxLength(2000);
+            movie.Property(m => m.Genre).HasColumnName("genre").HasMaxLength(20).HasConversion<string>();
+            movie.Property(m => m.ImageType).HasColumnName("image_type").HasMaxLength(20);
+            movie.Ignore(m => m.AverageVote);
             movie.Property(m => m.Watched).HasColumnName("watched").HasDefaultValue(false);
             movie.Property(m => m.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             movie.Property(m => m.AddedById).HasColumnName("added_by_id");
             movie.HasOne(m => m.AddedBy).WithMany().HasForeignKey(m => m.AddedById).OnDelete(DeleteBehavior.Restrict);
+            movie.HasOne<Group>().WithMany().HasForeignKey(m => m.GroupId);
+            movie.HasMany(m => m.Votes).WithOne().HasForeignKey(v => v.MovieId);
+            movie.HasOne(m => m.Image).WithOne().HasForeignKey<MovieImage>(i => i.MovieId);
+        });
+
+        model.Entity<Vote>(vote =>
+        {
+            vote.ToTable("votes", table => table.HasCheckConstraint("CK_votes_score", "score BETWEEN 0 AND 5"));
+            vote.HasKey(v => new { v.MovieId, v.UserId });
+            vote.Property(v => v.MovieId).HasColumnName("movie_id");
+            vote.Property(v => v.UserId).HasColumnName("user_id");
+            vote.Property(v => v.Score).HasColumnName("score");
+            vote.HasOne<User>().WithMany().HasForeignKey(v => v.UserId);
+        });
+
+        // A table of its own, so listing movies never loads the pictures.
+        model.Entity<MovieImage>(image =>
+        {
+            image.ToTable("movie_images");
+            image.HasKey(i => i.MovieId);
+            image.Property(i => i.MovieId).HasColumnName("movie_id");
+            image.Property(i => i.Content).HasColumnName("content");
         });
     }
 }

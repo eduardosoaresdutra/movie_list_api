@@ -13,6 +13,9 @@ public sealed class GroupRepository(AppDbContext db) : IGroupRepository
             .OrderBy(g => g.Name).ThenBy(g => g.Id)
             .ToListAsync(ct);
 
+    public Task<bool> IsMemberAsync(int groupId, int userId, CancellationToken ct) =>
+        db.Set<Membership>().AnyAsync(m => m.GroupId == groupId && m.UserId == userId, ct);
+
     public Task<Group?> FindForMemberAsync(int groupId, int userId, CancellationToken ct) =>
         WithPeople().SingleOrDefaultAsync(g => g.Id == groupId && g.Members.Any(m => m.UserId == userId), ct);
 

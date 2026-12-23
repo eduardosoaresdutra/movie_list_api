@@ -10,6 +10,7 @@ public static class ResultExtensions
     public static ProblemHttpResult ToProblem(this Error error) =>
         TypedResults.Problem(error.Message, statusCode: error.Kind switch
         {
+            ErrorKind.Invalid => StatusCodes.Status400BadRequest,
             ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
             ErrorKind.NotFound => StatusCodes.Status404NotFound,
             ErrorKind.Conflict => StatusCodes.Status409Conflict,

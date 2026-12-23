@@ -7,6 +7,8 @@ public interface IGroupRepository
     /// <summary>The groups a user is in, by name.</summary>
     Task<List<Group>> ListForMemberAsync(int userId, CancellationToken ct);
 
+    Task<bool> IsMemberAsync(int groupId, int userId, CancellationToken ct);
+
     /// <summary>The group with its members and invitations, or null when the user is not a member.</summary>
     Task<Group?> FindForMemberAsync(int groupId, int userId, CancellationToken ct);
 

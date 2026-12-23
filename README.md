@@ -29,6 +29,14 @@ The API uses hexagonal architecture. The core knows nothing about HTTP or the da
 
 Open `MovieList.slnx` in Visual Studio, with `MovieList.Api` as the startup project.
 
+## How it works
+
+- Sign-in puts a JWT in an `HttpOnly` cookie. The API also accepts it as a bearer token. In Scalar, call `POST /api/auth/login` once and the other endpoints work.
+- Five wrong passwords in a row lock an account for 15 minutes.
+- Members of a group see its movies, add more, vote on them and invite others by username.
+- Everyone has one vote per movie, from 0 to 5. The list goes from the highest average vote to the lowest. Movies without votes come next, and watched movies last.
+- Images can be JPEG, PNG, WebP or GIF, up to 2 MB. They are stored in Postgres.
+
 ## Test
 
 ```
