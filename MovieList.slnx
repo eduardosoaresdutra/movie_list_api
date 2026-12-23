@@ -1,3 +1,13 @@
 <Solution>
-  <Project Path="MovieList.Api/MovieList.Api.csproj" />
+  <Folder Name="/Core/">
+    <Project Path="MovieList.Domain/MovieList.Domain.csproj" />
+    <Project Path="MovieList.Application/MovieList.Application.csproj" />
+  </Folder>
+  <Folder Name="/Adapters/">
+    <Project Path="MovieList.Api/MovieList.Api.csproj" />
+    <Project Path="MovieList.Infrastructure/MovieList.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="MovieList.UnitTests/MovieList.UnitTests.csproj" />
+  </Folder>
 </Solution>

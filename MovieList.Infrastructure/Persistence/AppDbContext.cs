@@ -1,25 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using MovieList.Domain;
 
-namespace MovieList.Api.Data;
-
-public class User
-{
-    public int Id { get; set; }
-    public required string Username { get; set; }
-    public required string NormalizedUsername { get; set; }
-    public string PasswordHash { get; set; } = "";
-    public DateTimeOffset CreatedAt { get; set; }
-}
-
-public class Movie
-{
-    public int Id { get; set; }
-    public required string Title { get; set; }
-    public bool Watched { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
-    public int AddedById { get; set; }
-    public User AddedBy { get; set; } = null!;
-}
+namespace MovieList.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
