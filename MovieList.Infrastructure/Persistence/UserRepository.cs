@@ -15,17 +15,23 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         return db.Users.SingleOrDefaultAsync(u => u.NormalizedUsername == normalized, ct);
     }
 
-    public async Task<bool> TryAddAsync(User user, CancellationToken ct)
+    public Task<User?> FindByEmailAsync(string email, CancellationToken ct)
+    {
+        var normalized = User.Normalize(email);
+        return db.Users.SingleOrDefaultAsync(u => u.NormalizedEmail == normalized, ct);
+    }
+
+    public async Task<AddUserResult> TryAddAsync(User user, CancellationToken ct)
     {
         db.Users.Add(user);
         try
         {
             await db.SaveChangesAsync(ct);
-            return true;
+            return AddUserResult.Added;
         }
-        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } taken)
         {
-            return false;
+            return taken.ConstraintName == AppDbContext.UniqueEmail ? AddUserResult.EmailTaken : AddUserResult.UsernameTaken;
         }
     }
 

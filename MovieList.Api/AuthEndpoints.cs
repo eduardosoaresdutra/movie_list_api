@@ -7,12 +7,14 @@ using MovieList.Application.Auth;
 namespace MovieList.Api;
 
 public record RegisterRequest(
+    [Required, StringLength(254), RegularExpression(@"^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$",
+        ErrorMessage = "Enter a full email address, like name@example.com.")] string Email,
     [Required, StringLength(40, MinimumLength = 2), RegularExpression(@"^[\p{L}\p{N}_.\-]+$",
         ErrorMessage = "Use only letters, numbers, dots, dashes and underscores.")] string Username,
     [Required, StringLength(128, MinimumLength = 8)] string Password);
 
 public record LoginRequest(
-    [Required, StringLength(40)] string Username,
+    [Required, StringLength(254)] string Email,
     [Required, StringLength(128)] string Password);
 
 public static class AuthEndpoints
@@ -24,7 +26,7 @@ public static class AuthEndpoints
         auth.MapPost("/register", Register).AllowAnonymous().RequireRateLimiting(AuthRateLimit.Policy)
             .WithSummary("Create an account and sign in");
         auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(AuthRateLimit.Policy)
-            .WithSummary("Sign in")
+            .WithSummary("Sign in with an email and password")
             .WithDescription("Sets the session cookie, and returns the same token for clients that send it as a bearer token.");
         auth.MapPost("/logout", Logout).AllowAnonymous().WithSummary("Sign out");
         auth.MapGet("/me", Me).RequireAuthorization().WithSummary("Get the signed-in user");
@@ -32,11 +34,11 @@ public static class AuthEndpoints
 
     private static async Task<Results<Ok<SignedIn>, ProblemHttpResult>> Register(
         RegisterRequest request, IAuthService auth, HttpContext http, CancellationToken ct) =>
-        SignIn(await auth.RegisterAsync(request.Username, request.Password, ct), http);
+        SignIn(await auth.RegisterAsync(request.Email, request.Username, request.Password, ct), http);
 
     private static async Task<Results<Ok<SignedIn>, ProblemHttpResult>> Login(
         LoginRequest request, IAuthService auth, HttpContext http, CancellationToken ct) =>
-        SignIn(await auth.LoginAsync(request.Username, request.Password, ct), http);
+        SignIn(await auth.LoginAsync(request.Email, request.Password, ct), http);
 
     private static Results<Ok<SignedIn>, ProblemHttpResult> SignIn(Result<SignedIn> result, HttpContext http)
     {
