@@ -20,7 +20,7 @@ The API uses hexagonal architecture. The core knows nothing about HTTP or the da
 | Project | Role |
 | - | - |
 | `MovieList.Domain` | The entities and their rules |
-| `MovieList.Application` | The use cases (`IAuthService`, `IMovieService`), and in `Ports` what they need from outside |
+| `MovieList.Application` | The use cases (`IAuthService`, `IGroupService`, `IMovieService`), and in `Ports` what they need from outside |
 | `MovieList.Infrastructure` | Adapters the core calls: EF Core and Postgres, password hashing, JWTs |
 | `MovieList.Api` | The adapter that calls the core: HTTP endpoints, and `Program.cs`, which wires everything together |
 | `MovieList.UnitTests` | xUnit tests, with Moq standing in for the ports |

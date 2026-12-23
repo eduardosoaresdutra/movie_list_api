@@ -17,6 +17,9 @@ public static class ResultExtensions
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Kind, null),
         });
 
+    public static Results<NoContent, ProblemHttpResult> ToNoContent(this Result<Done> result) =>
+        result.Error is { } error ? error.ToProblem() : TypedResults.NoContent();
+
     public static int UserId(this ClaimsPrincipal principal) =>
         int.Parse(principal.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 }

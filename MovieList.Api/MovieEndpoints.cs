@@ -35,16 +35,10 @@ public static class MovieEndpoints
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> Update(
-        int id, UpdateMovieRequest request, IMovieService movies, CancellationToken ct)
-    {
-        var result = await movies.SetWatchedAsync(id, request.Watched, ct);
-        return result.Error is { } error ? error.ToProblem() : TypedResults.NoContent();
-    }
+        int id, UpdateMovieRequest request, IMovieService movies, CancellationToken ct) =>
+        (await movies.SetWatchedAsync(id, request.Watched, ct)).ToNoContent();
 
     private static async Task<Results<NoContent, ProblemHttpResult>> Remove(
-        int id, IMovieService movies, CancellationToken ct)
-    {
-        var result = await movies.RemoveAsync(id, ct);
-        return result.Error is { } error ? error.ToProblem() : TypedResults.NoContent();
-    }
+        int id, IMovieService movies, CancellationToken ct) =>
+        (await movies.RemoveAsync(id, ct)).ToNoContent();
 }

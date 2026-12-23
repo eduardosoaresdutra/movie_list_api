@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using MovieList.Api;
 using MovieList.Application.Auth;
+using MovieList.Application.Groups;
 using MovieList.Application.Movies;
 using MovieList.Infrastructure;
 using MovieList.Infrastructure.Persistence;
@@ -14,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 var tokens = new JwtTokens(Environment.GetEnvironmentVariable("JWT_SIGNING_KEY"));
 builder.Services.AddInfrastructure(tokens);
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
@@ -47,6 +49,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapAuthEndpoints();
+app.MapGroupEndpoints();
 app.MapMovieEndpoints();
 
 app.Run();

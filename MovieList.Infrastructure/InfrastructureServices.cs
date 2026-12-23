@@ -17,6 +17,7 @@ public static class InfrastructureServices
             npgsql => npgsql.EnableRetryOnFailure()));
 
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IGroupRepository, GroupRepository>();
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenIssuer>(tokens);
