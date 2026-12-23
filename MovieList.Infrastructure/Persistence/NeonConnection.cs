@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace MovieList.Api.Data;
+namespace MovieList.Infrastructure.Persistence;
 
 public static class NeonConnection
 {

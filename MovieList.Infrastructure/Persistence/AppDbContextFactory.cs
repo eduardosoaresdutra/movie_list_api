@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace MovieList.Api.Data;
+namespace MovieList.Infrastructure.Persistence;
 
 // `dotnet ef` uses this, so migrations run over Neon's direct connection.
 public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>

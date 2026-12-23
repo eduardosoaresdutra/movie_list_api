@@ -2,15 +2,16 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using MovieList.Api.Data;
+using MovieList.Application.Ports;
+using MovieList.Domain;
 
-namespace MovieList.Api.Auth;
+namespace MovieList.Infrastructure.Security;
 
-public class JwtTokens
+public sealed class JwtTokens : ITokenIssuer
 {
     private const string Issuer = "movie-list-api";
     private const string Audience = "movie-list-web";
-    private static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
+    public static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
 
     private readonly SymmetricSecurityKey _key;
 
@@ -31,7 +32,7 @@ public class JwtTokens
         NameClaimType = JwtRegisteredClaimNames.Name,
     };
 
-    public string Create(User user) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+    public string Issue(User user) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
     {
         Issuer = Issuer,
         Audience = Audience,
