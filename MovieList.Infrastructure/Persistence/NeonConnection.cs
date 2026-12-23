@@ -4,22 +4,29 @@ namespace MovieList.Infrastructure.Persistence;
 
 public static class NeonConnection
 {
-    // Loads the env file that `neon deploy` writes in the project root.
+    // Loads the env file that the Neon CLI writes in the project root. ENV_FILE picks another one,
+    // which is how the run profiles choose their database.
     // Variables that are already set (for example on a host) win over the file.
     public static void LoadEnvFile()
     {
-        for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
+        var files = FindEnvFiles(Directory.GetCurrentDirectory(), Environment.GetEnvironmentVariable("ENV_FILE"));
+        if (files.Length > 0) DotNetEnv.Env.NoClobber().LoadMulti(files);
+    }
+
+    // Looks in the folder, then in the ones above it.
+    public static string[] FindEnvFiles(string folder, string? chosen)
+    {
+        string[] names = string.IsNullOrEmpty(chosen) ? [".env.local", ".env"] : [chosen];
+        for (var dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent)
         {
-            var files = new[] { ".env.local", ".env" }
-                .Select(name => Path.Combine(dir.FullName, name))
-                .Where(File.Exists)
-                .ToArray();
-
-            if (files.Length == 0) continue;
-
-            DotNetEnv.Env.NoClobber().LoadMulti(files);
-            return;
+            string[] files = [.. names.Select(name => Path.Combine(dir.FullName, name)).Where(File.Exists)];
+            if (files.Length > 0) return files;
         }
+
+        // Falling back to another file here could connect a dev run to production.
+        if (!string.IsNullOrEmpty(chosen))
+            throw new FileNotFoundException($"{chosen} does not exist. The README explains how to create it.");
+        return [];
     }
 
     // The app uses the pooled DATABASE_URL. Migrations use DATABASE_URL_UNPOOLED.
