@@ -1,6 +1,6 @@
 namespace MovieList.Application;
 
-public enum ErrorKind { Unauthorized, NotFound, Conflict }
+public enum ErrorKind { Unauthorized, NotFound, Conflict, TooManyAttempts }
 
 public sealed record Error(ErrorKind Kind, string Message);
 

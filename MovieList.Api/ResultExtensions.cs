@@ -13,6 +13,7 @@ public static class ResultExtensions
             ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
             ErrorKind.NotFound => StatusCodes.Status404NotFound,
             ErrorKind.Conflict => StatusCodes.Status409Conflict,
+            ErrorKind.TooManyAttempts => StatusCodes.Status429TooManyRequests,
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Kind, null),
         });
 

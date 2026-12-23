@@ -11,7 +11,7 @@ public sealed class JwtTokens : ITokenIssuer
 {
     private const string Issuer = "movie-list-api";
     private const string Audience = "movie-list-web";
-    private static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
+    public static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
 
     private readonly SymmetricSecurityKey _key;
 

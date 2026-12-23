@@ -20,8 +20,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 {
     options.MapInboundClaims = false;
     options.TokenValidationParameters = tokens.ValidationParameters;
+    options.Events = new JwtBearerEvents { OnMessageReceived = SessionCookie.ReadToken };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddAuthRateLimit();
 
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
@@ -31,6 +33,7 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -9,4 +9,7 @@ public interface IUserRepository
 
     /// <summary>Saves a new user. Returns false when the username is taken.</summary>
     Task<bool> TryAddAsync(User user, CancellationToken ct);
+
+    /// <summary>Saves changes to a user that this repository returned.</summary>
+    Task SaveAsync(User user, CancellationToken ct);
 }

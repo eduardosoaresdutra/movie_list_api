@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Time.Testing;
 using MovieList.Application;
 using MovieList.Application.Auth;
 using MovieList.Application.Ports;
@@ -10,11 +11,12 @@ public class AuthServiceTests
     private readonly Mock<IUserRepository> _users = new();
     private readonly Mock<IPasswordHasher> _hasher = new();
     private readonly Mock<ITokenIssuer> _tokens = new();
+    private readonly FakeTimeProvider _clock = new();
     private readonly AuthService _auth;
 
     public AuthServiceTests()
     {
-        _auth = new AuthService(_users.Object, _hasher.Object, _tokens.Object);
+        _auth = new AuthService(_users.Object, _hasher.Object, _tokens.Object, _clock);
         _tokens.Setup(t => t.Issue(It.IsAny<User>())).Returns("token");
     }
 
@@ -68,7 +70,51 @@ public class AuthServiceTests
         Assert.Equal(wrongPassword.Error, unknownUser.Error);
     }
 
-    private void GivenUser() =>
-        _users.Setup(u => u.FindByUsernameAsync("dana", default)).ReturnsAsync(
-            new User { Id = 1, Username = "Dana", NormalizedUsername = "DANA", PasswordHash = "hashed" });
+    [Fact]
+    public async Task Login_locks_the_account_after_five_wrong_passwords()
+    {
+        GivenUser();
+        _hasher.Setup(h => h.Verify("hashed", "correct horse")).Returns(true);
+
+        for (var i = 0; i < 5; i++)
+            Assert.Equal(ErrorKind.Unauthorized, (await _auth.LoginAsync("dana", "wrong", default)).Error?.Kind);
+
+        // Even the right password is refused while the lock lasts.
+        Assert.Equal(ErrorKind.TooManyAttempts, (await _auth.LoginAsync("dana", "correct horse", default)).Error?.Kind);
+
+        _clock.Advance(TimeSpan.FromMinutes(15));
+        Assert.Null((await _auth.LoginAsync("dana", "correct horse", default)).Error);
+    }
+
+    [Fact]
+    public async Task Login_forgets_earlier_mistakes_after_the_right_password()
+    {
+        var dana = GivenUser();
+        _hasher.Setup(h => h.Verify("hashed", "correct horse")).Returns(true);
+
+        for (var i = 0; i < 4; i++) await _auth.LoginAsync("dana", "wrong", default);
+        await _auth.LoginAsync("dana", "correct horse", default);
+
+        Assert.Equal(0, dana.FailedSignIns);
+        _users.Verify(u => u.SaveAsync(dana, default), Times.Exactly(5));
+    }
+
+    [Fact]
+    public async Task Login_checks_a_password_even_when_the_user_is_unknown()
+    {
+        await _auth.LoginAsync("nobody", "guess", default);
+
+        _hasher.Verify(h => h.Verify(null, "guess"), Times.Once);
+    }
+
+    [Fact]
+    public async Task Current_user_is_refused_when_the_account_no_longer_exists() =>
+        Assert.Equal(ErrorKind.Unauthorized, (await _auth.GetCurrentUserAsync(1, default)).Error?.Kind);
+
+    private User GivenUser()
+    {
+        var dana = new User { Id = 1, Username = "Dana", NormalizedUsername = "DANA", PasswordHash = "hashed" };
+        _users.Setup(u => u.FindByUsernameAsync("dana", default)).ReturnsAsync(dana);
+        return dana;
+    }
 }

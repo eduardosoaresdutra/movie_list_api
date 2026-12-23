@@ -13,6 +13,7 @@ public class SecurityTests
         Assert.DoesNotContain("correct horse", hash);
         Assert.True(hasher.Verify(hash, "correct horse"));
         Assert.False(hasher.Verify(hash, "Correct horse"));
+        Assert.False(hasher.Verify(null, "correct horse"));
     }
 
     [Theory]

@@ -28,4 +28,7 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
             return false;
         }
     }
+
+    // The context tracks the users it loads, so it already knows what changed.
+    public Task SaveAsync(User user, CancellationToken ct) => db.SaveChangesAsync(ct);
 }

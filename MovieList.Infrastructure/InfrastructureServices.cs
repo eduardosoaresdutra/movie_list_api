@@ -20,6 +20,7 @@ public static class InfrastructureServices
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenIssuer>(tokens);
+        services.AddSingleton(TimeProvider.System);
         return services;
     }
 }
