@@ -44,6 +44,8 @@ Open `MovieList.slnx` in Visual Studio, with `MovieList.Api` as the startup proj
 dotnet test
 ```
 
+Every pull request runs the build, the unit tests and `dotnet format --verify-no-changes` on GitHub Actions. See `.github/workflows/pull-request.yml`. If the formatting check fails, run `dotnet format` and commit the result.
+
 ## Change the database
 
 Edit the entities in `MovieList.Domain` and their mapping in `MovieList.Infrastructure/Persistence/AppDbContext.cs`, then run:
