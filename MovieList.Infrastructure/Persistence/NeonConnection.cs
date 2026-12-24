@@ -29,7 +29,7 @@ public static class NeonConnection
         return [];
     }
 
-    // The app uses the pooled DATABASE_URL. Migrations use DATABASE_URL_UNPOOLED.
+    // The app uses the pooled DATABASE_URL. Database updates use DATABASE_URL_UNPOOLED.
     public static string FromEnvironment(string variable)
     {
         var url = Environment.GetEnvironmentVariable(variable)

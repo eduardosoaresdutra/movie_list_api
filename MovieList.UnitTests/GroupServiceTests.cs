@@ -25,7 +25,7 @@ public class GroupServiceTests
         _users.Setup(u => u.FindByUsernameAsync("lee", default)).ReturnsAsync(_lee);
         _users.Setup(u => u.FindByUsernameAsync("dana", default)).ReturnsAsync(_dana);
         _groups.Setup(g => g.FindForMemberAsync(5, 1, default)).ReturnsAsync(_group);
-        _groups.Setup(g => g.TrySaveAsync(_group, default)).ReturnsAsync(true);
+        _groups.Setup(g => g.TryInviteAsync(It.IsAny<Invitation>(), default)).ReturnsAsync(true);
     }
 
     [Fact]
@@ -44,9 +44,10 @@ public class GroupServiceTests
     [Fact]
     public async Task List_returns_the_groups_the_user_is_in()
     {
-        _groups.Setup(g => g.ListForMemberAsync(1, default)).ReturnsAsync([_group]);
+        var summary = new GroupSummary(5, "Movie night", 1);
+        _groups.Setup(g => g.ListForMemberAsync(1, default)).ReturnsAsync([summary]);
 
-        Assert.Equal([new GroupSummary(5, "Movie night", 1)], await _service.ListAsync(1, default));
+        Assert.Equal([summary], await _service.ListAsync(1, default));
     }
 
     [Fact]
@@ -74,9 +75,8 @@ public class GroupServiceTests
         var result = await _service.InviteAsync(1, 5, " lee ", default);
 
         Assert.Null(result.Error);
-        Assert.True(_group.HasInvited(2));
         Assert.False(_group.HasMember(2));
-        _groups.Verify(g => g.TrySaveAsync(_group, default));
+        _groups.Verify(g => g.TryInviteAsync(new Invitation(5, 2, "Lee", 1), default), Times.Once);
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class GroupServiceTests
         var result = await _service.InviteAsync(1, 5, username, default);
 
         Assert.Equal(expected, result.Error?.Kind);
-        _groups.Verify(g => g.TrySaveAsync(It.IsAny<Group>(), default), Times.Never);
+        _groups.Verify(g => g.TryInviteAsync(It.IsAny<Invitation>(), default), Times.Never);
     }
 
     [Fact]
@@ -100,46 +100,36 @@ public class GroupServiceTests
     }
 
     [Fact]
-    public async Task Accept_turns_the_invitation_into_a_membership()
+    public async Task Invite_is_refused_when_someone_else_invites_the_same_friend_first()
     {
-        GivenLeeIsInvited();
+        _groups.Setup(g => g.TryInviteAsync(It.IsAny<Invitation>(), default)).ReturnsAsync(false);
+
+        Assert.Equal(ErrorKind.Conflict, (await _service.InviteAsync(1, 5, "lee", default)).Error?.Kind);
+    }
+
+    [Fact]
+    public async Task Accept_and_decline_answer_the_users_own_invitation()
+    {
+        _groups.Setup(g => g.TryAcceptInvitationAsync(5, 2, default)).ReturnsAsync(true);
+        _groups.Setup(g => g.TryDeclineInvitationAsync(6, 2, default)).ReturnsAsync(true);
 
         Assert.Null((await _service.AcceptInvitationAsync(2, 5, default)).Error);
-
-        Assert.True(_group.HasMember(2));
-        Assert.Empty(_group.Invitations);
+        Assert.Null((await _service.DeclineInvitationAsync(2, 6, default)).Error);
     }
 
     [Fact]
-    public async Task Decline_removes_the_invitation_without_joining()
-    {
-        GivenLeeIsInvited();
-
-        Assert.Null((await _service.DeclineInvitationAsync(2, 5, default)).Error);
-
-        Assert.False(_group.HasMember(2));
-        Assert.Empty(_group.Invitations);
-    }
-
-    [Fact]
-    public async Task Nobody_can_join_without_an_invitation()
+    public async Task Nobody_can_answer_an_invitation_they_do_not_have()
     {
         Assert.Equal(ErrorKind.NotFound, (await _service.AcceptInvitationAsync(2, 5, default)).Error?.Kind);
-        Assert.False(_group.HasMember(2));
+        Assert.Equal(ErrorKind.NotFound, (await _service.DeclineInvitationAsync(2, 5, default)).Error?.Kind);
     }
 
     [Fact]
     public async Task Invitations_name_the_group_and_who_sent_them()
     {
-        _groups.Setup(g => g.ListInvitationsAsync(2, default)).ReturnsAsync(
-            [new Invitation { GroupId = 5, Group = _group, InvitedBy = _dana }]);
+        var invitation = new InvitationDetails(5, "Movie night", "Dana");
+        _groups.Setup(g => g.ListInvitationsAsync(2, default)).ReturnsAsync([invitation]);
 
-        Assert.Equal([new InvitationDetails(5, "Movie night", "Dana")], await _service.ListInvitationsAsync(2, default));
-    }
-
-    private void GivenLeeIsInvited()
-    {
-        _group.Invite(_lee, invitedById: 1);
-        _groups.Setup(g => g.FindForInviteeAsync(5, 2, default)).ReturnsAsync(_group);
+        Assert.Equal([invitation], await _service.ListInvitationsAsync(2, default));
     }
 }

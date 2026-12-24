@@ -11,6 +11,16 @@ using Scalar.AspNetCore;
 
 NeonConnection.LoadEnvFile();
 
+// `dotnet run --project MovieList.Api -- update-database` updates the database instead of starting the API.
+if (args is ["update-database"])
+{
+    Console.WriteLine($"Updating the database on the Neon branch {Environment.GetEnvironmentVariable("NEON_BRANCH")}.");
+    var added = await DatabaseUpdater.UpdateAsync(NeonConnection.FromEnvironment("DATABASE_URL_UNPOOLED"));
+    foreach (var change in added) Console.WriteLine($"Applied {change}");
+    Console.WriteLine("Done. The tables and the stored procedures are up to date.");
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 var tokens = new JwtTokens(Environment.GetEnvironmentVariable("JWT_SIGNING_KEY"));

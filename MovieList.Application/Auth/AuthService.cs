@@ -38,12 +38,12 @@ public sealed class AuthService(IUserRepository users, IPasswordHasher hasher, I
         if (!correct)
         {
             user.RecordFailedSignIn(clock.GetUtcNow());
-            await users.SaveAsync(user, ct);
+            await users.SaveLockoutAsync(user, ct);
             return WrongLogin;
         }
 
         user.RecordSignIn();
-        await users.SaveAsync(user, ct);
+        await users.SaveLockoutAsync(user, ct);
         return new SignedIn(user.Username, tokens.Issue(user));
     }
 

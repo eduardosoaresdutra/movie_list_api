@@ -110,7 +110,7 @@ public class AuthServiceTests
         await _auth.LoginAsync("dana@example.com", "correct horse", default);
 
         Assert.Equal(0, dana.FailedSignIns);
-        _users.Verify(u => u.SaveAsync(dana, default), Times.Exactly(5));
+        _users.Verify(u => u.SaveLockoutAsync(dana, default), Times.Exactly(5));
     }
 
     [Fact]

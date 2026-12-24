@@ -46,7 +46,7 @@ public class MovieTests
 
     private static Movie NewMovie(string title, params int[] votes)
     {
-        var movie = new Movie { Title = title };
+        var movie = new Movie { Title = title, AddedBy = "Dana" };
         movie.Votes.AddRange(votes.Select((score, i) => new Vote { UserId = i + 1, Score = score }));
         return movie;
     }

@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MovieList.Application.Ports;
 using MovieList.Infrastructure.Persistence;
@@ -11,11 +10,8 @@ public static class InfrastructureServices
     // Plugs the database and security adapters into the application's ports.
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, JwtTokens tokens)
     {
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(
-            NeonConnection.FromEnvironment("DATABASE_URL"),
-            // Neon suspends an idle database, so the first query after a pause may need a retry.
-            npgsql => npgsql.EnableRetryOnFailure()));
-
+        services.AddNpgsqlDataSource(NeonConnection.FromEnvironment("DATABASE_URL"));
+        services.AddSingleton<Database>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IGroupRepository, GroupRepository>();
         services.AddScoped<IMovieRepository, MovieRepository>();

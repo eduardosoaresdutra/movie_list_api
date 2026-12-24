@@ -10,6 +10,7 @@ public interface IMovieRepository
     /// <summary>The image of a movie, or null when the group has no such movie or it has no image.</summary>
     Task<ImageFile?> FindImageAsync(int groupId, int movieId, CancellationToken ct);
 
+    /// <summary>Saves a new movie with its image, and sets its id and creation time.</summary>
     Task AddAsync(Movie movie, CancellationToken ct);
 
     /// <summary>Saves a vote, replacing the user's earlier one. Returns false when the group has no such movie.</summary>
