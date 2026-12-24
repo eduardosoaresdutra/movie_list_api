@@ -36,7 +36,7 @@ public sealed class MovieService(IMovieRepository movies, IGroupRepository group
             Description = string.IsNullOrWhiteSpace(movie.Description) ? null : movie.Description.Trim(),
             Genre = movie.Genre,
             AddedById = userId,
-            AddedBy = (await users.FindAsync(userId, ct))!,
+            AddedBy = (await users.FindAsync(userId, ct))!.Username,
         };
 
         if (movie.Image is { } bytes)
@@ -69,6 +69,6 @@ public sealed class MovieService(IMovieRepository movies, IGroupRepository group
 
     private static MovieDetails ToDetails(Movie movie, int userId) => new(
         movie.Id, movie.Title, movie.Description, movie.Genre, movie.ImageType is not null, movie.Watched,
-        movie.AddedBy.Username, movie.CreatedAt, movie.AverageVote, movie.Votes.Count,
+        movie.AddedBy, movie.CreatedAt, movie.AverageVote, movie.Votes.Count,
         movie.Votes.SingleOrDefault(v => v.UserId == userId)?.Score);
 }

@@ -121,7 +121,7 @@ public class MovieServiceTests
 
     private Movie NewMovie(string title, params (int UserId, int Score)[] votes)
     {
-        var movie = new Movie { Title = title, AddedBy = _dana };
+        var movie = new Movie { Title = title, AddedBy = _dana.Username };
         movie.Votes.AddRange(votes.Select(v => new Vote { UserId = v.UserId, Score = v.Score }));
         return movie;
     }

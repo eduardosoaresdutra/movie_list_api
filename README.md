@@ -1,6 +1,6 @@
 # Movie list API
 
-The API for our shared movie list. .NET 10, EF Core and Postgres on Neon, with JWT sign-in. The web app is in [movie_list_app](https://github.com/eduardosoaresdutra/movie_list_app).
+The API for our shared movie list. .NET 10 and Postgres on Neon, with stored procedures, SQL queries and JWT sign-in. The web app is in [movie_list_app](https://github.com/eduardosoaresdutra/movie_list_app).
 
 ## Set up
 
@@ -9,7 +9,7 @@ You need the .NET 10 SDK or later, the .NET 10 runtime, and the [Neon CLI](https
 1. Run `neon link` to connect the folder to the Neon project. It writes the production database URLs to `.env.local`.
 2. Run `neon env pull --branch dev --file .env.dev.local` to get the URLs of the `dev` branch.
 3. Add a `JWT_SIGNING_KEY` to each of the two files. See `.env.example`.
-4. Run `dotnet tool restore`, then [update the database](#update-a-database) to create the tables.
+4. [Update the database](#update-a-database) to create the tables and the stored procedures.
 5. Run `dotnet run --project MovieList.Api`.
 
 The API listens on http://localhost:5080. Scalar UI is at http://localhost:5080/scalar.
@@ -35,7 +35,7 @@ The API uses hexagonal architecture. The core knows nothing about HTTP or the da
 | - | - |
 | `MovieList.Domain` | The entities and their rules |
 | `MovieList.Application` | The use cases (`IAuthService`, `IGroupService`, `IMovieService`), and in `Ports` what they need from outside |
-| `MovieList.Infrastructure` | Adapters the core calls: EF Core and Postgres, password hashing, JWTs |
+| `MovieList.Infrastructure` | Adapters the core calls: Postgres, password hashing, JWTs |
 | `MovieList.Api` | The adapter that calls the core: HTTP endpoints, and `Program.cs`, which wires everything together |
 | `MovieList.UnitTests` | xUnit tests, with Moq standing in for the ports |
 
@@ -62,21 +62,33 @@ Every pull request runs the build, the unit tests and `dotnet format --verify-no
 
 ## Change the database
 
-Edit the entities in `MovieList.Domain` and their mapping in `MovieList.Infrastructure/Persistence/AppDbContext.cs`, then run:
+The API talks to Postgres through [Npgsql](https://www.npgsql.org), without an ORM. Everything it saves goes through a stored procedure, and everything it reads is a SQL query in one of the repositories in `MovieList.Infrastructure/Persistence`.
 
-```
-dotnet ef migrations add <Name> --project MovieList.Infrastructure --output-dir Persistence/Migrations
-```
+The SQL files are in `MovieList.Infrastructure/Persistence/Sql`:
+
+| Folder | What is in it | When it runs |
+| - | - | - |
+| `Changes` | Tables, columns and indexes | Each file once per database, in order of name |
+| `Procedures` | The stored procedures | All of them, on every update |
+
+- **To change a table,** add a file to `Changes` with the next number, such as `0002_add_release_year.sql`. Never edit a file that has already run on a database, because it will not run there again.
+- **To change what a procedure does,** edit it in `Procedures`.
+- **To change a procedure's parameters,** also add a file to `Changes` that drops the old version, such as `DROP PROCEDURE IF EXISTS set_vote;`. Postgres would otherwise keep both or refuse the change.
 
 ### Update a database
 
-`dotnet ef` does not use the run profiles. Without `ENV_FILE` it updates production, so update `dev` first and try the change there. In PowerShell:
+An update uses the same [profiles](#choose-the-database) as the API. Update `dev` first and try the change there:
 
 ```
-$env:ENV_FILE = ".env.dev.local"
-dotnet ef database update --project MovieList.Infrastructure
+dotnet run --project MovieList.Api -- update-database
 ```
 
-Then do the same with `.env.local` for production.
+Then update production, before you run the new version of the API on it:
 
-The API uses the pooled `DATABASE_URL`. Migrations use the direct `DATABASE_URL_UNPOOLED`.
+```
+dotnet run --project MovieList.Api --launch-profile "Production database" -- update-database
+```
+
+An update applies everything or, if something fails, nothing. The table `schema_changes` lists the files that have run.
+
+The API uses the pooled `DATABASE_URL`. Updates use the direct `DATABASE_URL_UNPOOLED`.
